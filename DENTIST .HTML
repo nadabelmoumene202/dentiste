@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" id="htmlRoot">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cabinet Dentaire - Réservation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ---------- RESET & BASE ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f0f7fb;
+            color: #1e2a3a;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+        body.rtl {
+            direction: rtl;
+            font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        body.rtl .logo h1 {
+            font-family: 'Cairo', 'Playfair Display', serif;
+        }
+        body.rtl .calendar-grid .day-name {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e8edf2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a90d9;
+            border-radius: 12px;
+        }
+
+        /* ---------- HEADER ---------- */
+        header {
+            background: linear-gradient(135deg, #1a3a5c, #2a5f8f);
+            color: white;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            transition: background 0.5s ease;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .logo i {
+            font-size: 2.2rem;
+            color: #7fc3f0;
+            transition: all 0.3s ease;
+        }
+        .logo img {
+            height: 45px;
+            width: auto;
+            border-radius: 8px;
+            display: none;
+        }
+        .logo img.visible {
+            display: block;
+        }
+        .logo .logo-icon {
+            font-size: 2.2rem;
+            color: #7fc3f0;
+        }
+        .logo .logo-icon.hidden {
+            display: none;
+        }
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .logo h1 .doctor-name {
+            color: #7fc3f0;
+        }
+        .logo h1 .doctor-name.editable {
+            cursor: pointer;
+            border-bottom: 2px dashed rgba(127, 195, 240, 0.4);
+            padding: 0 4px;
+            transition: all 0.3s ease;
+        }
+        .logo h1 .doctor-name.editable:hover {
+            background: rgba(127, 195, 240, 0.15);
+            border-bottom-color: #7fc3f0;
+        }
+        .logo small {
+            display: block;
+            font-size: 0.7rem;
+            color: #b0d4f0;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn-header {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-header:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+        .btn-header i {
+            font-size: 1rem;
+        }
+        .btn-header.active {
+            background: #4a90d9;
+            border-color: #4a90d9;
+        }
+        .btn-header.active:hover {
+            background: #3a7ac0;
+        }
+        .btn-lang {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.8rem;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-lang:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .btn-edit-name {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: 0.25s;
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-edit-name.visible {
+            display: inline-flex;
+        }
+        .btn-edit-name:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 28px 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+        .hero h2 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #1a3a5c;
+            line-height: 1.2;
+        }
+        .hero h2 .highlight-name {
+            color: #2a5f8f;
+            background: linear-gradient(135deg, #4a90d9, #2a5f8f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            color: #4a5f7a;
+            font-size: 1.1rem;
+            margin: 20px 0 30px;
+            max-width: 90%;
+        }
+        .hero-image {
+            background: linear-gradient(145deg, #dce8f2, #c0d4e8);
+            border-radius: 32px;
+            height: 380px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            color: #7a9fc0;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            inset: 0;
+        }
+        .hero-image .hero-default {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .hero-image .hero-default .big {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1a3a5c;
+            display: block;
+        }
+        .hero-image .hero-default .small {
+            font-size: 1rem;
+            color: #4a6a8a;
+            display: block;
+            margin-top: 5px;
+        }
+        .hero-image .hero-default.hidden {
+            display: none;
+        }
+
+        /* ---------- CONTAINER ---------- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 28px 60px;
+        }
+
+        /* ---------- TABS ---------- */
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+        }
+        .tab {
+            flex: 1;
+            padding: 16px 24px;
+            background: white;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #6a7f9a;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-right: 1px solid #e8edf2;
+        }
+        .tab:last-child {
+            border-right: none;
+        }
+        .tab:hover {
+            background: #f5f8fc;
+        }
+        .tab.active {
+            background: #1a3a5c;
+            color: white;
+        }
+        .tab i {
+            font-size: 1.1rem;
+        }
+
+        /* ---------- SECTION ---------- */
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a3a5c;
+            margin-bottom: 8px;
+        }
+        .section-subtitle {
+            color: #6a7f9a;
+            margin-bottom: 25px;
+        }
+
+        /* ---------- CALENDRIER ---------- */
+        .calendar-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        .calendar {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .calendar-header h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+        }
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+        .calendar-nav button {
+            background: #f0f4f8;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            color: #2a5f8f;
+        }
+        .calendar-nav button:hover {
+            background: #dce8f2;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .calendar-grid .day-name {
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6a7f9a;
+            padding: 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        body.rtl .calendar-grid .day-name {
+            font-size: 0.8rem;
+            letter-spacing: 0;
+        }
+        .calendar-grid .day {
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #1a3a5c;
+            font-size: 0.95rem;
+        }
+        .calendar-grid .day:hover:not(.empty):not(.past):not(.weekend) {
+            background: #e8f0fe;
+        }
+        .calendar-grid .day.selected {
+            background: #2a5f8f;
+            color: white;
+        }
+        .calendar-grid .day.today {
+            border: 2px solid #4a90d9;
+        }
+        .calendar-grid .day.past {
+            color: #c0c8d0;
+            cursor: not-allowed;
+        }
+        .calendar-grid .day.weekend {
+            color: #e8a0a0;
+            cursor: not-allowed;
+            background: #fdf0f0;
+        }
+        .calendar-grid .day.empty {
+            cursor: default;
+        }
+        .calendar-grid .day.has-appointment {
+            position: relative;
+        }
+        .calendar-grid .day.has-appointment::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #e74c3c;
+        }
+        .calendar-grid .day.selected.has-appointment::after {
+            background: white;
+        }
+
+        /* ---------- CRENEAUX ---------- */
+        .slots-container {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+        }
+        .slots-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .slots-header h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+        }
+        .slots-header .selected-date {
+            color: #6a7f9a;
+            font-size: 0.9rem;
+        }
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .slot {
+            padding: 14px 10px;
+            border: 2px solid #e8edf2;
+            border-radius: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s;
+            background: white;
+            font-weight: 500;
+            color: #1a3a5c;
+        }
+        .slot:hover:not(.booked) {
+            border-color: #4a90d9;
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+        .slot.selected {
+            border-color: #2a5f8f;
+            background: #2a5f8f;
+            color: white;
+        }
+        .slot.booked {
+            background: #f5f5f5;
+            color: #b0b8c0;
+            cursor: not-allowed;
+            border-color: #e8edf2;
+        }
+        .slot.booked i {
+            margin-right: 5px;
+        }
+        .slot .slot-time {
+            font-size: 1rem;
+        }
+        .slot .slot-status {
+            font-size: 0.7rem;
+            color: #6a7f9a;
+            display: block;
+            margin-top: 2px;
+        }
+        .slot.selected .slot-status {
+            color: rgba(255,255,255,0.7);
+        }
+        .slot.booked .slot-status {
+            color: #b0b8c0;
+        }
+        .no-slots {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 0;
+            color: #6a7f9a;
+        }
+        .no-slots i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+            color: #c0c8d0;
+        }
+
+        /* ---------- FORMULAIRE DE RESERVATION ---------- */
+        .booking-form {
+            background: white;
+            border-radius: 24px;
+            padding: 30px 35px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+            margin-top: 30px;
+            display: none;
+        }
+        .booking-form.active {
+            display: block;
+        }
+        .booking-form h3 {
+            font-size: 1.4rem;
+            color: #1a3a5c;
+            margin-bottom: 6px;
+        }
+        .booking-form .form-subtitle {
+            color: #6a7f9a;
+            margin-bottom: 20px;
+        }
+        .booking-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .booking-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .booking-form .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .booking-form label {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #2a3a5a;
+        }
+        .booking-form label .required {
+            color: #e74c3c;
+        }
+        .booking-form input,
+        .booking-form select,
+        .booking-form textarea {
+            padding: 12px 16px;
+            border: 1.5px solid #dce4ec;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            font-family: inherit;
+            background: #fafcfe;
+        }
+        .booking-form input:focus,
+        .booking-form select:focus,
+        .booking-form textarea:focus {
+            border-color: #4a90d9;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+            background: white;
+        }
+        .booking-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .booking-form .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: #2a5f8f;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary:hover {
+            background: #1a4a7a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(42, 95, 143, 0.25);
+        }
+        .btn-secondary {
+            background: #f0f4f8;
+            color: #2a3a5a;
+            border: 1px solid #dce4ec;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-secondary:hover {
+            background: #e4eaf0;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* ---------- LISTE DES RENDEZ-VOUS ---------- */
+        .appointments-list {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+            margin-top: 30px;
+        }
+        .appointments-list h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .appointments-list h3 .count {
+            background: #e8edf2;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #4a5f7a;
+        }
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f4f8;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .appointment-item:last-child {
+            border-bottom: none;
+        }
+        .appointment-item .info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .appointment-item .info .name {
+            font-weight: 600;
+            color: #1a3a5c;
+        }
+        .appointment-item .info .details {
+            font-size: 0.85rem;
+            color: #6a7f9a;
+        }
+        .appointment-item .info .details i {
+            margin: 0 4px;
+        }
+        .appointment-item .status {
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .appointment-item .status.confirmed {
+            background: #d5f5e3;
+            color: #1a7a4a;
+        }
+        .appointment-item .status.pending {
+            background: #fef9e7;
+            color: #b7950b;
+        }
+        .appointment-item .status.cancelled {
+            background: #fdedec;
+            color: #c0392b;
+        }
+        .appointment-item .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .appointment-item .actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .appointment-item .actions .btn-confirm {
+            color: #27ae60;
+        }
+        .appointment-item .actions .btn-confirm:hover {
+            background: #d5f5e3;
+        }
+        .appointment-item .actions .btn-cancel {
+            color: #e74c3c;
+        }
+        .appointment-item .actions .btn-cancel:hover {
+            background: #fdedec;
+        }
+        .appointment-item .actions .btn-delete {
+            color: #b0b8c0;
+        }
+        .appointment-item .actions .btn-delete:hover {
+            color: #e74c3c;
+            background: #fdedec;
+        }
+        .empty-appointments {
+            text-align: center;
+            padding: 40px 0;
+            color: #9aafc0;
+        }
+        .empty-appointments i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        /* ---------- ADMIN PANEL ---------- */
+        .admin-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+            margin-bottom: 30px;
+        }
+        .admin-panel h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-panel .admin-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        .admin-panel .admin-col {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e8edf2;
+        }
+        .admin-panel .admin-col h4 {
+            font-size: 1rem;
+            color: #1a3a5c;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-panel .admin-col .preview-box {
+            width: 100%;
+            height: 80px;
+            border-radius: 12px;
+            background: #e8edf2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 10px;
+            border: 2px dashed #c0c8d0;
+        }
+        .admin-panel .admin-col .preview-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .admin-panel .admin-col .preview-box .no-image {
+            color: #9aafc0;
+            font-size: 0.85rem;
+        }
+        .admin-panel .admin-col .file-input-wrapper {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .admin-panel .admin-col .file-input-wrapper input[type="file"] {
+            flex: 1;
+            padding: 8px;
+            border: 1px dashed #b3a094;
+            border-radius: 12px;
+            background: #fcfaf8;
+            cursor: pointer;
+            min-width: 150px;
+            font-size: 0.85rem;
+        }
+        .admin-panel .admin-col .file-input-wrapper .btn-upload {
+            background: #4a90d9;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .admin-panel .admin-col .file-input-wrapper .btn-upload:hover {
+            background: #3a7ac0;
+        }
+        .admin-panel .admin-col .file-input-wrapper .btn-remove {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .admin-panel .admin-col .file-input-wrapper .btn-remove:hover {
+            background: #c0392b;
+        }
+        .admin-panel .admin-col small {
+            color: #6a7f9a;
+            font-size: 0.75rem;
+            display: block;
+            margin-top: 6px;
+        }
+        .admin-panel .admin-col .name-input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .admin-panel .admin-col .name-input-group input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid #dce4ec;
+            border-radius: 12px;
+            font-size: 1rem;
+            min-width: 150px;
+        }
+        .admin-panel .admin-col .name-input-group input[type="text"]:focus {
+            border-color: #4a90d9;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+        }
+        .admin-panel .admin-col .name-preview {
+            margin-top: 8px;
+            background: #e8edf2;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .admin-panel .admin-col .name-preview strong {
+            color: #1a3a5c;
+        }
+        .admin-panel .admin-col .name-preview .preview-name {
+            color: #2a5f8f;
+            font-weight: 600;
+        }
+
+        /* ---------- GESTION DES CRÉNEAUX ---------- */
+        .slots-management {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+            margin-bottom: 30px;
+        }
+        .slots-management h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+            margin-bottom: 16px;
+        }
+        .slots-management .slots-input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .slots-management .slots-input-group input[type="time"] {
+            padding: 10px 16px;
+            border: 1.5px solid #dce4ec;
+            border-radius: 12px;
+            font-size: 0.95rem;
+        }
+        .slots-management .slots-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .slots-management .slots-list .slot-tag {
+            background: #e8edf2;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .slots-management .slots-list .slot-tag .remove-slot {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .slots-management .slots-list .slot-tag .remove-slot:hover {
+            color: #c0392b;
+        }
+
+        /* ---------- DOSSIERS PATIENTS (ADMIN) ---------- */
+        .patient-files {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+            margin-bottom: 30px;
+        }
+        .patient-files h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .patient-files .file-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #e8edf2;
+        }
+        .patient-files .file-form .full-width {
+            grid-column: 1 / -1;
+        }
+        .patient-files .file-form label {
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: #2a3a5a;
+        }
+        .patient-files .file-form input,
+        .patient-files .file-form select,
+        .patient-files .file-form textarea {
+            padding: 8px 12px;
+            border: 1.5px solid #dce4ec;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: white;
+            width: 100%;
+        }
+        .patient-files .file-form textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .patient-files .file-form .file-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .patient-files .file-list {
+            margin-top: 12px;
+        }
+        .patient-files .file-item {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border: 1px solid #e8edf2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .patient-files .file-item .file-info {
+            flex: 1;
+        }
+        .patient-files .file-item .file-info .file-name {
+            font-weight: 600;
+            color: #1a3a5c;
+        }
+        .patient-files .file-item .file-info .file-details {
+            font-size: 0.8rem;
+            color: #6a7f9a;
+        }
+        .patient-files .file-item .file-info .file-details i {
+            margin: 0 3px;
+        }
+        .patient-files .file-item .file-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .patient-files .file-item .file-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .patient-files .file-item .file-actions .btn-edit {
+            color: #4a90d9;
+        }
+        .patient-files .file-item .file-actions .btn-edit:hover {
+            background: #e8f0fe;
+        }
+        .patient-files .file-item .file-actions .btn-delete {
+            color: #e74c3c;
+        }
+        .patient-files .file-item .file-actions .btn-delete:hover {
+            background: #fdedec;
+        }
+        .patient-files .file-item .file-actions .btn-view {
+            color: #27ae60;
+        }
+        .patient-files .file-item .file-actions .btn-view:hover {
+            background: #d5f5e3;
+        }
+        .empty-files {
+            text-align: center;
+            padding: 30px 0;
+            color: #9aafc0;
+        }
+        .empty-files i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* ---------- ADMIN APPOINTMENTS LIST ---------- */
+        .admin-appointments-list {
+            background: white;
+            border-radius: 24px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e8edf2;
+            margin-top: 30px;
+        }
+        .admin-appointments-list h3 {
+            font-size: 1.2rem;
+            color: #1a3a5c;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-appointments-list h3 .count {
+            background: #e8edf2;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #4a5f7a;
+        }
+
+        /* ---------- TOAST ---------- */
+        .toast {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            background: #1a3a5c;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            z-index: 600;
+            font-weight: 500;
+            transform: translateX(120%);
+            transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 400px;
+        }
+        .toast.show {
+            transform: translateX(0);
+        }
+        .toast.success {
+            border-left: 4px solid #2ecc71;
+        }
+        .toast.error {
+            border-left: 4px solid #e74c3c;
+        }
+        .toast.info {
+            border-left: 4px solid #4a90d9;
+        }
+
+        /* ---------- MODAL ---------- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 100%;
+            padding: 35px 40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            animation: modalIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.9) translateY(30px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .modal-content h3 {
+            font-size: 1.4rem;
+            color: #1a3a5c;
+            margin-bottom: 6px;
+        }
+        .modal-content p {
+            color: #6a7f9a;
+            margin-bottom: 20px;
+        }
+        .modal-content .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+        .modal-content .modal-actions button {
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+        .modal-content .modal-actions .btn-modal-confirm {
+            background: #2a5f8f;
+            color: white;
+        }
+        .modal-content .modal-actions .btn-modal-confirm:hover {
+            background: #1a4a7a;
+        }
+        .modal-content .modal-actions .btn-modal-cancel {
+            background: #f0f4f8;
+            color: #2a3a5a;
+        }
+        .modal-content .modal-actions .btn-modal-cancel:hover {
+            background: #e4eaf0;
+        }
+        .modal-content .file-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 12px 0;
+        }
+        .modal-content .file-detail-grid .full-width {
+            grid-column: 1 / -1;
+        }
+        .modal-content .file-detail-grid .label {
+            font-weight: 600;
+            color: #1a3a5c;
+            font-size: 0.85rem;
+        }
+        .modal-content .file-detail-grid .value {
+            color: #4a5f7a;
+            padding: 6px 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e8edf2;
+        }
+
+        /* ---------- NAME EDIT MODAL ---------- */
+        .name-edit-modal .modal-content {
+            max-width: 450px;
+        }
+        .name-edit-modal .modal-content input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #dce4ec;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+        }
+        .name-edit-modal .modal-content input[type="text"]:focus {
+            border-color: #4a90d9;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+        }
+
+        /* ---------- PASSWORD MODAL ---------- */
+        .password-modal .modal-content {
+            max-width: 400px;
+        }
+        .password-modal .modal-content input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #dce4ec;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        .password-modal .modal-content input[type="password"]:focus {
+            border-color: #4a90d9;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+        }
+
+        /* ---------- FOOTER ---------- */
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid #e8edf2;
+            color: #9aafc0;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+        footer .footer-logo {
+            font-weight: 600;
+            color: #1a3a5c;
+        }
+        footer .footer-name {
+            color: #2a5f8f;
+            font-weight: 600;
+        }
+
+        /* ---------- RESPONSIVE ---------- */
+        @media (max-width: 1024px) {
+            .calendar-wrapper {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            .slots-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .admin-panel .admin-row {
+                grid-template-columns: 1fr 1fr;
+            }
+            .patient-files .file-form {
+                grid-template-columns: 1fr;
+            }
+            .patient-files .file-form .full-width {
+                grid-column: 1;
+            }
+        }
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 30px 20px;
+                gap: 30px;
+            }
+            .hero h2 {
+                font-size: 2rem;
+            }
+            .hero p {
+                max-width: 100%;
+            }
+            .hero-image {
+                height: 250px;
+            }
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .header-actions {
+                width: 100%;
+            }
+            .header-actions .btn-header {
+                flex: 1;
+                justify-content: center;
+            }
+            .tabs {
+                flex-direction: column;
+                border-radius: 12px;
+            }
+            .tab {
+                border-right: none;
+                border-bottom: 1px solid #e8edf2;
+                padding: 14px;
+            }
+            .tab:last-child {
+                border-bottom: none;
+            }
+            .slots-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .booking-form .form-row {
+                grid-template-columns: 1fr;
+            }
+            .booking-form .form-group.full-width {
+                grid-column: 1;
+            }
+            .modal-content {
+                padding: 25px 20px;
+            }
+            .appointment-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .admin-panel .admin-row {
+                grid-template-columns: 1fr;
+            }
+            .admin-panel .admin-col {
+                padding: 15px;
+            }
+            .admin-panel .admin-col .file-input-wrapper {
+                flex-direction: column;
+            }
+            .admin-panel .admin-col .file-input-wrapper input[type="file"] {
+                min-width: auto;
+            }
+            .patient-files .file-form {
+                padding: 12px;
+            }
+            .patient-files .file-item {
+                flex-direction: column;
+            }
+            .modal-content .file-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            .slots-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .calendar {
+                padding: 15px;
+            }
+            .calendar-grid .day {
+                padding: 8px 0;
+                font-size: 0.85rem;
+            }
+            .logo h1 {
+                font-size: 1.4rem;
+            }
+            .hero h2 {
+                font-size: 1.6rem;
+            }
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+            .booking-form .form-actions {
+                flex-direction: column;
+            }
+            .booking-form {
+                padding: 20px;
+            }
+            .slots-container {
+                padding: 15px;
+            }
+            .appointments-list {
+                padding: 15px;
+            }
+            .admin-panel {
+                padding: 15px;
+            }
+            .slots-management {
+                padding: 15px;
+            }
+            .slots-management .slots-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .patient-files {
+                padding: 15px;
+            }
+            .patient-files .file-form .file-actions {
+                flex-direction: column;
+            }
+            .patient-files .file-form .file-actions button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="mainHeader">
+        <div class="header-content">
+            <div class="logo" id="siteLogo">
+                <i class="fas fa-tooth logo-icon" id="logoIcon"></i>
+                <img id="logoImage" class="" alt="Logo Cabinet" />
+                <div>
+                    <h1>
+                        Dr. <span class="doctor-name" id="doctorNameDisplay">Ahmed</span>
+                        <button class="btn-edit-name" id="editNameBtn" onclick="openNameEditModal()" title="Changer le nom">
+                            <i class="fas fa-pen"></i>
+                        </button>
+                    </h1>
+                    <small id="clinicSubtitle">Cabinet Dentaire</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-lang" onclick="toggleLanguage()">
+                    <i class="fas fa-globe"></i> <span id="langBtnText">🇫🇷 FR</span>
+                </button>
+                <button class="btn-header active" id="btnPatient" onclick="switchMode('patient')">
+                    <i class="fas fa-user"></i> <span id="btnPatientText">Patient</span>
+                </button>
+                <button class="btn-header" id="btnAdmin" onclick="showPasswordModal()">
+                    <i class="fas fa-user-md"></i> <span id="btnAdminText">Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div>
+            <h2 id="heroTitle">Prenez soin de votre <span class="highlight-name">sourire</span></h2>
+            <p id="heroDesc">Réservez votre rendez-vous en quelques clics. Choisissez la date et l'heure qui vous conviennent le mieux.</p>
+        </div>
+        <div class="hero-image" id="heroImage">
+            <div class="hero-default" id="heroDefault">
+                <span class="big">🦷</span>
+                <span class="small" id="heroSubText">Sourire &amp; Santé</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('reservation')">
+                <i class="fas fa-calendar-check"></i> <span id="tabReservation">Réserver</span>
+            </button>
+            <button class="tab" onclick="switchTab('appointments')">
+                <i class="fas fa-list"></i> <span id="tabAppointments">Mes rendez-vous</span>
+            </button>
+            <button class="tab admin-tab" onclick="switchTab('admin')" style="display:none;">
+                <i class="fas fa-users-cog"></i> <span id="tabAdmin">Gestion</span>
+            </button>
+        </div>
+
+        <!-- SECTION RESERVATION -->
+        <div class="section active" id="sectionReservation">
+            <h2 class="section-title" id="reservationTitle">📅 Choisissez votre rendez-vous</h2>
+            <p class="section-subtitle" id="reservationSub">Sélectionnez une date et un créneau horaire disponible.</p>
+
+            <div class="calendar-wrapper">
+                <div class="calendar">
+                    <div class="calendar-header">
+                        <h3 id="calendarMonth">Janvier 2026</h3>
+                        <div class="calendar-nav">
+                            <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                            <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+
+                <div class="slots-container">
+                    <div class="slots-header">
+                        <h3><i class="fas fa-clock"></i> <span id="slotsTitle">Créneaux disponibles</span></h3>
+                        <span class="selected-date" id="selectedDateDisplay">Aucune date sélectionnée</span>
+                    </div>
+                    <div class="slots-grid" id="slotsGrid">
+                        <div class="no-slots">
+                            <i class="fas fa-calendar-day"></i>
+                            <span id="noDateMsg">Sélectionnez une date pour voir les créneaux</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="booking-form" id="bookingForm">
+                <h3><i class="fas fa-user-plus"></i> <span id="formTitle">Vos informations</span></h3>
+                <p class="form-subtitle" id="formSub">Remplissez vos coordonnées pour confirmer votre rendez-vous.</p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><span id="labelName">Nom complet</span> <span class="required">*</span></label>
+                        <input type="text" id="patientName" placeholder="Votre nom et prénom" />
+                    </div>
+                    <div class="form-group">
+                        <label><span id="labelPhone">Téléphone</span> <span class="required">*</span></label>
+                        <input type="tel" id="patientPhone" placeholder="06 XX XX XX XX" />
+                    </div>
+                    <div class="form-group">
+                        <label><span id="labelEmail">Email</span></label>
+                        <input type="email" id="patientEmail" placeholder="votre@email.com" />
+                    </div>
+                    <div class="form-group">
+                        <label><span id="labelType">Type de consultation</span></label>
+                        <select id="consultationType">
+                            <option value="Contrôle" id="optControl">Contrôle</option>
+                            <option value="Détartrage" id="optDetartrage">Détartrage</option>
+                            <option value="Soin carie" id="optCarie">Soin carie</option>
+                            <option value="Blanchiment" id="optBlanchiment">Blanchiment</option>
+                            <option value="Urgence" id="optUrgence">Urgence</option>
+                            <option value="Autre" id="optAutre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label><span id="labelNote">Message / Remarque</span></label>
+                        <textarea id="patientNote" placeholder="Informations complémentaires..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-primary" onclick="confirmBooking()">
+                            <i class="fas fa-check"></i> <span id="btnConfirm">Confirmer le rendez-vous</span>
+                        </button>
+                        <button class="btn-secondary" onclick="resetBooking()">
+                            <i class="fas fa-undo"></i> <span id="btnReset">Réinitialiser</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION MES RENDEZ-VOUS -->
+        <div class="section" id="sectionAppointments">
+            <h2 class="section-title" id="appointmentsTitle">📋 Mes rendez-vous</h2>
+            <p class="section-subtitle" id="appointmentsSub">Retrouvez tous vos rendez-vous passés et à venir.</p>
+
+            <div id="patientAppointments">
+                <div class="empty-appointments">
+                    <i class="fas fa-calendar-times"></i>
+                    <p id="emptyAppointmentsMsg">Aucun rendez-vous trouvé.</p>
+                    <small id="emptyAppointmentsSub">Réservez votre premier rendez-vous dans l'onglet "Réserver".</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION ADMIN -->
+        <div class="section" id="sectionAdmin">
+            <h2 class="section-title" id="adminTitle">⚙️ Gestion du cabinet</h2>
+            <p class="section-subtitle" id="adminSub">Gérez les rendez-vous, les patients, le logo et l'apparence du site.</p>
+
+            <!-- PANEL ADMIN : LOGO & HERO & NAME -->
+            <div class="admin-panel">
+                <h3><i class="fas fa-paint-brush"></i> <span id="adminPersonalization">Personnalisation du site</span></h3>
+                <div class="admin-row">
+                    <div class="admin-col">
+                        <h4><i class="fas fa-image"></i> <span id="adminLogoLabel">Logo du cabinet</span></h4>
+                        <div class="preview-box" id="logoPreviewBox">
+                            <img id="logoPreviewImg" src="" alt="Logo" style="display:none;" />
+                            <span class="no-image" id="noLogoText">Aucun logo</span>
+                        </div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="logoFileInput" accept="image/*" />
+                            <button class="btn-upload" onclick="applyLogo()"><i class="fas fa-check"></i> <span id="btnApplyLogo">Appliquer</span></button>
+                            <button class="btn-remove" onclick="removeLogo()"><i class="fas fa-trash"></i> <span id="btnRemoveLogo">Supprimer</span></button>
+                        </div>
+                        <small>Format : PNG ou JPG, fond transparent de préférence.</small>
+                    </div>
+                    <div class="admin-col">
+                        <h4><i class="fas fa-image"></i> <span id="adminHeroLabel">Image du Hero</span></h4>
+                        <div class="preview-box" id="heroPreviewBox">
+                            <img id="heroPreviewImg" src="" alt="Hero" style="display:none;" />
+                            <span class="no-image" id="noHeroText">Aucune image</span>
+                        </div>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="heroFileInput" accept="image/*" />
+                            <button class="btn-upload" onclick="applyHero()"><i class="fas fa-check"></i> <span id="btnApplyHero">Appliquer</span></button>
+                            <button class="btn-remove" onclick="removeHero()"><i class="fas fa-trash"></i> <span id="btnRemoveHero">Supprimer</span></button>
+                        </div>
+                        <small>Image de fond pour la bannière principale.</small>
+                    </div>
+                    <div class="admin-col">
+                        <h4><i class="fas fa-user-md"></i> <span id="adminNameLabel">Nom du docteur</span></h4>
+                        <div class="name-input-group">
+                            <input type="text" id="doctorNameInput" placeholder="Ahmed" />
+                            <button class="btn-upload" onclick="applyDoctorName()"><i class="fas fa-check"></i> <span id="btnApplyName">Appliquer</span></button>
+                        </div>
+                        <div class="name-preview">
+                            <strong>Aperçu :</strong> Dr. <span class="preview-name" id="namePreview">Ahmed</span>
+                        </div>
+                        <small>Le nom affiché dans l'en-tête et le pied de page.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOSSIERS PATIENTS -->
+            <div class="patient-files" id="patientFilesSection">
+                <h3><i class="fas fa-folder-open"></i> <span id="filesTitle">Dossiers patients</span> <span class="count" id="filesCount">0</span></h3>
+                
+                <div class="file-form" id="fileForm">
+                    <div>
+                        <label><span id="fileLabelName">Nom du patient</span> *</label>
+                        <input type="text" id="filePatientName" placeholder="Nom complet du patient" />
+                    </div>
+                    <div>
+                        <label><span id="fileLabelPhone">Téléphone</span></label>
+                        <input type="tel" id="filePatientPhone" placeholder="06 XX XX XX XX" />
+                    </div>
+                    <div>
+                        <label><span id="fileLabelBirth">Date de naissance</span></label>
+                        <input type="date" id="filePatientBirth" />
+                    </div>
+                    <div>
+                        <label><span id="fileLabelGender">Sexe</span></label>
+                        <select id="filePatientGender">
+                            <option value="Homme" id="fileGenderM">Homme</option>
+                            <option value="Femme" id="fileGenderF">Femme</option>
+                        </select>
+                    </div>
+                    <div class="full-width">
+                        <label><span id="fileLabelHistory">Antécédents médicaux</span></label>
+                        <textarea id="filePatientHistory" placeholder="Allergies, maladies, traitements en cours..."></textarea>
+                    </div>
+                    <div class="full-width">
+                        <label><span id="fileLabelNotes">Notes</span></label>
+                        <textarea id="filePatientNotes" placeholder="Informations complémentaires..."></textarea>
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn-primary" onclick="savePatientFile()" style="padding:10px 24px;">
+                            <i class="fas fa-save"></i> <span id="fileBtnSave">Enregistrer le dossier</span>
+                        </button>
+                        <button class="btn-secondary" onclick="clearFileForm()" style="padding:10px 24px;">
+                            <i class="fas fa-undo"></i> <span id="fileBtnClear">Effacer</span>
+                        </button>
+                        <input type="hidden" id="fileEditId" value="" />
+                    </div>
+                </div>
+
+                <div class="file-list" id="fileList">
+                    <div class="empty-files">
+                        <i class="fas fa-folder-open"></i>
+                        <p id="emptyFilesMsg">Aucun dossier patient.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gestion des créneaux -->
+            <div class="slots-management">
+                <h3><i class="fas fa-clock"></i> <span id="slotsManagementTitle">Gestion des créneaux horaires</span></h3>
+                <div class="slots-input-group">
+                    <input type="time" id="newSlotTime" />
+                    <button class="btn-primary" onclick="addSlot()" style="padding:10px 24px;">
+                        <i class="fas fa-plus"></i> <span id="btnAddSlot">Ajouter</span>
+                    </button>
+                    <button class="btn-secondary" onclick="resetSlots()" style="padding:10px 24px;">
+                        <i class="fas fa-undo"></i> <span id="btnResetSlots">Réinitialiser</span>
+                    </button>
+                </div>
+                <div class="slots-list" id="slotsListAdmin"></div>
+                <small style="color:#6a7f9a;display:block;margin-top:8px;">💡 Les créneaux réservés sont automatiquement retirés de la liste des disponibilités.</small>
+            </div>
+
+            <!-- Liste des rendez-vous (Admin) -->
+            <div class="admin-appointments-list">
+                <h3>
+                    <i class="fas fa-list"></i> <span id="adminAppointmentsTitle">Tous les rendez-vous</span>
+                    <span class="count" id="adminAppointmentsCount">0</span>
+                </h3>
+                <div id="adminAppointmentsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <span class="footer-logo">🦷 Dr. <span class="footer-name" id="footerDoctorName">Ahmed</span></span> — <span id="footerText">Cabinet Dentaire</span> — © 2026 Tous droits réservés
+    </footer>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- MODAL CONFIRMATION -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-check-circle" style="color:#27ae60;"></i> <span id="confirmTitle">Confirmer le rendez-vous</span></h3>
+            <p id="confirmModalText">Voulez-vous confirmer ce rendez-vous ?</p>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closeConfirmModal()"><span id="confirmCancel">Annuler</span></button>
+                <button class="btn-modal-confirm" onclick="confirmModalAction()"><span id="confirmOk">Confirmer</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PASSWORD -->
+    <div class="modal-overlay password-modal" id="passwordModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-lock"></i> <span id="passwordTitle">Accès Admin</span></h3>
+            <p id="passwordDesc">Entrez le mot de passe pour accéder au mode Admin.</p>
+            <input type="password" id="adminPasswordInput" placeholder="Mot de passe" onkeydown="if(event.key==='Enter') checkPassword()" />
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closePasswordModal()"><span id="passwordCancel">Annuler</span></button>
+                <button class="btn-modal-confirm" onclick="checkPassword()"><span id="passwordOk">Valider</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VIEW FILE -->
+    <div class="modal-overlay" id="viewFileModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-folder-open" style="color:#4a90d9;"></i> <span id="viewFileTitle">Dossier patient</span></h3>
+            <div class="file-detail-grid" id="fileDetailGrid"></div>
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closeViewFileModal()"><span id="viewFileClose">Fermer</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT NAME (ADMIN ONLY) -->
+    <div class="modal-overlay name-edit-modal" id="nameEditModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-user-md" style="color:#4a90d9;"></i> <span id="nameEditTitle">Changer le nom du docteur</span></h3>
+            <p id="nameEditDesc">Entrez le nouveau nom qui sera affiché sur le site.</p>
+            <input type="text" id="nameEditInput" placeholder="Ahmed" />
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closeNameEditModal()"><span id="nameEditCancel">Annuler</span></button>
+                <button class="btn-modal-confirm" onclick="confirmNameEdit()"><span id="nameEditOk">Valider</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // DONNÉES
+        // ============================================================
+        const DAYS_FR = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+        const DAYS_AR_SHORT = ['إثن', 'ثلث', 'أرب', 'خميس', 'جمعة', 'سبت', 'أحد'];
+        const MONTHS_FR = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+        const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+        const ADMIN_PASSWORD = 'dentiste2026';
+        const DEFAULT_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'];
+        const WEEKEND_DAYS = [5, 6];
+
+        let currentDate = new Date();
+        let currentMonth = currentDate.getMonth();
+        let currentYear = currentDate.getFullYear();
+        let selectedDate = null;
+        let selectedSlot = null;
+        let appointments = [];
+        let slots = [];
+        let patientFiles = [];
+        let currentMode = 'patient';
+        let pendingBooking = null;
+        let currentLang = 'fr';
+        let doctorName = 'Ahmed';
+        let isAdmin = false;
+
+        // ============================================================
+        // TRADUCTIONS
+        // ============================================================
+        const translations = {
+            fr: {
+                clinicSubtitle: 'Cabinet Dentaire',
+                btnPatient: 'Patient',
+                btnAdmin: 'Admin',
+                heroTitle: 'Prenez soin de votre <span class="highlight-name">sourire</span>',
+                heroDesc: 'Réservez votre rendez-vous en quelques clics. Choisissez la date et l\'heure qui vous conviennent le mieux.',
+                heroSubText: 'Sourire & Santé',
+                tabReservation: 'Réserver',
+                tabAppointments: 'Mes rendez-vous',
+                tabAdmin: 'Gestion',
+                reservationTitle: '📅 Choisissez votre rendez-vous',
+                reservationSub: 'Sélectionnez une date et un créneau horaire disponible.',
+                slotsTitle: 'Créneaux disponibles',
+                noDateMsg: 'Sélectionnez une date pour voir les créneaux',
+                formTitle: 'Vos informations',
+                formSub: 'Remplissez vos coordonnées pour confirmer votre rendez-vous.',
+                labelName: 'Nom complet',
+                labelPhone: 'Téléphone',
+                labelEmail: 'Email',
+                labelType: 'Type de consultation',
+                labelNote: 'Message / Remarque',
+                btnConfirm: 'Confirmer le rendez-vous',
+                btnReset: 'Réinitialiser',
+                appointmentsTitle: '📋 Mes rendez-vous',
+                appointmentsSub: 'Retrouvez tous vos rendez-vous passés et à venir.',
+                emptyAppointmentsMsg: 'Aucun rendez-vous trouvé.',
+                emptyAppointmentsSub: 'Réservez votre premier rendez-vous dans l\'onglet "Réserver".',
+                adminTitle: '⚙️ Gestion du cabinet',
+                adminSub: 'Gérez les rendez-vous, les patients, le logo et l\'apparence du site.',
+                adminPersonalization: 'Personnalisation du site',
+                adminLogoLabel: 'Logo du cabinet',
+                adminHeroLabel: 'Image du Hero',
+                adminNameLabel: 'Nom du docteur',
+                btnApplyLogo: 'Appliquer',
+                btnRemoveLogo: 'Supprimer',
+                btnApplyHero: 'Appliquer',
+                btnRemoveHero: 'Supprimer',
+                btnApplyName: 'Appliquer',
+                filesTitle: 'Dossiers patients',
+                fileLabelName: 'Nom du patient',
+                fileLabelPhone: 'Téléphone',
+                fileLabelBirth: 'Date de naissance',
+                fileLabelGender: 'Sexe',
+                fileGenderM: 'Homme',
+                fileGenderF: 'Femme',
+                fileLabelHistory: 'Antécédents médicaux',
+                fileLabelNotes: 'Notes',
+                fileBtnSave: 'Enregistrer le dossier',
+                fileBtnClear: 'Effacer',
+                emptyFilesMsg: 'Aucun dossier patient.',
+                slotsManagementTitle: 'Gestion des créneaux horaires',
+                btnAddSlot: 'Ajouter',
+                btnResetSlots: 'Réinitialiser',
+                adminAppointmentsTitle: 'Tous les rendez-vous',
+                confirmTitle: 'Confirmer le rendez-vous',
+                confirmCancel: 'Annuler',
+                confirmOk: 'Confirmer',
+                passwordTitle: 'Accès Admin',
+                passwordDesc: 'Entrez le mot de passe pour accéder au mode Admin.',
+                passwordCancel: 'Annuler',
+                passwordOk: 'Valider',
+                viewFileTitle: 'Dossier patient',
+                viewFileClose: 'Fermer',
+                nameEditTitle: 'Changer le nom du docteur',
+                nameEditDesc: 'Entrez le nouveau nom qui sera affiché sur le site.',
+                nameEditCancel: 'Annuler',
+                nameEditOk: 'Valider',
+                footerText: 'Cabinet Dentaire',
+                statusPending: 'En attente',
+                statusConfirmed: 'Confirmé',
+                statusCancelled: 'Annulé',
+                weekendClosed: 'Le cabinet est fermé le week-end (Vendredi & Samedi)',
+                noSlots: 'Aucun créneau disponible pour cette date',
+                optControl: 'Contrôle',
+                optDetartrage: 'Détartrage',
+                optCarie: 'Soin carie',
+                optBlanchiment: 'Blanchiment',
+                optUrgence: 'Urgence',
+                optAutre: 'Autre'
+            },
+            ar: {
+                clinicSubtitle: 'عيادة الأسنان',
+                btnPatient: 'مريض',
+                btnAdmin: 'مدير',
+                heroTitle: 'اعتني بـ <span class="highlight-name">ابتسامتك</span>',
+                heroDesc: 'احجز موعدك بنقرة واحدة. اختر التاريخ والوقت المناسبين لك.',
+                heroSubText: 'ابتسامة وصحة',
+                tabReservation: 'حجز',
+                tabAppointments: 'مواعيدي',
+                tabAdmin: 'إدارة',
+                reservationTitle: '📅 اختر موعدك',
+                reservationSub: 'اختر تاريخاً ووقتاً متاحاً.',
+                slotsTitle: 'المواعيد المتاحة',
+                noDateMsg: 'اختر تاريخاً لمشاهدة المواعيد',
+                formTitle: 'معلوماتك',
+                formSub: 'املأ بياناتك لتأكيد الموعد.',
+                labelName: 'الاسم الكامل',
+                labelPhone: 'رقم الهاتف',
+                labelEmail: 'البريد الإلكتروني',
+                labelType: 'نوع الاستشارة',
+                labelNote: 'ملاحظة',
+                btnConfirm: 'تأكيد الموعد',
+                btnReset: 'إعادة تعيين',
+                appointmentsTitle: '📋 مواعيدي',
+                appointmentsSub: 'جميع مواعيدك السابقة والمستقبلية.',
+                emptyAppointmentsMsg: 'لا توجد مواعيد.',
+                emptyAppointmentsSub: 'احجز موعدك الأول في علامة التبويب "حجز".',
+                adminTitle: '⚙️ إدارة العيادة',
+                adminSub: 'إدارة المواعيد والمرضى والشعار ومظهر الموقع.',
+                adminPersonalization: 'تخصيص الموقع',
+                adminLogoLabel: 'شعار العيادة',
+                adminHeroLabel: 'صورة البانر',
+                adminNameLabel: 'اسم الطبيب',
+                btnApplyLogo: 'تطبيق',
+                btnRemoveLogo: 'حذف',
+                btnApplyHero: 'تطبيق',
+                btnRemoveHero: 'حذف',
+                btnApplyName: 'تطبيق',
+                filesTitle: 'ملفات المرضى',
+                fileLabelName: 'اسم المريض',
+                fileLabelPhone: 'رقم الهاتف',
+                fileLabelBirth: 'تاريخ الميلاد',
+                fileLabelGender: 'الجنس',
+                fileGenderM: 'ذكر',
+                fileGenderF: 'أنثى',
+                fileLabelHistory: 'السجل الطبي',
+                fileLabelNotes: 'ملاحظات',
+                fileBtnSave: 'حفظ الملف',
+                fileBtnClear: 'مسح',
+                emptyFilesMsg: 'لا توجد ملفات مرضى.',
+                slotsManagementTitle: 'إدارة المواعيد',
+                btnAddSlot: 'إضافة',
+                btnResetSlots: 'إعادة تعيين',
+                adminAppointmentsTitle: 'جميع المواعيد',
+                confirmTitle: 'تأكيد الموعد',
+                confirmCancel: 'إلغاء',
+                confirmOk: 'تأكيد',
+                passwordTitle: 'الدخول للمدير',
+                passwordDesc: 'أدخل كلمة المرور للوصول إلى وضع المدير.',
+                passwordCancel: 'إلغاء',
+                passwordOk: 'تأكيد',
+                viewFileTitle: 'ملف المريض',
+                viewFileClose: 'إغلاق',
+                nameEditTitle: 'تغيير اسم الطبيب',
+                nameEditDesc: 'أدخل الاسم الجديد الذي سيظهر على الموقع.',
+                nameEditCancel: 'إلغاء',
+                nameEditOk: 'تأكيد',
+                footerText: 'عيادة الأسنان',
+                statusPending: 'قيد الانتظار',
+                statusConfirmed: 'مؤكد',
+                statusCancelled: 'ملغى',
+                weekendClosed: 'العيادة مغلقة في عطلة نهاية الأسبوع (الجمعة والسبت)',
+                noSlots: 'لا توجد مواعيد متاحة لهذا التاريخ',
+                optControl: 'فحص',
+                optDetartrage: 'إزالة الجير',
+                optCarie: 'علاج التسوس',
+                optBlanchiment: 'تبييض',
+                optUrgence: 'طوارئ',
+                optAutre: 'أخرى'
+            }
+        };
+
+        // ============================================================
+        // LANGUE
+        // ============================================================
+        function toggleLanguage() {
+            currentLang = currentLang === 'fr' ? 'ar' : 'fr';
+            applyLanguage();
+            renderCalendar();
+            updateSlots();
+            renderPatientAppointments();
+            renderAdminAppointments();
+            renderSlotsAdmin();
+            renderPatientFiles();
+            updateUIStrings();
+        }
+
+        function applyLanguage() {
+            const t = translations[currentLang];
+            const isRTL = currentLang === 'ar';
+            
+            document.getElementById('htmlRoot').dir = isRTL ? 'rtl' : 'ltr';
+            document.getElementById('htmlRoot').lang = currentLang;
+            document.body.classList.toggle('rtl', isRTL);
+            
+            document.getElementById('langBtnText').textContent = isRTL ? '🇸🇦 AR' : '🇫🇷 FR';
+            
+            document.getElementById('clinicSubtitle').textContent = t.clinicSubtitle;
+            document.getElementById('btnPatientText').textContent = t.btnPatient;
+            document.getElementById('btnAdminText').textContent = t.btnAdmin;
+            document.getElementById('heroTitle').innerHTML = t.heroTitle;
+            document.getElementById('heroDesc').textContent = t.heroDesc;
+            document.getElementById('heroSubText').textContent = t.heroSubText;
+            document.getElementById('tabReservation').textContent = t.tabReservation;
+            document.getElementById('tabAppointments').textContent = t.tabAppointments;
+            document.getElementById('tabAdmin').textContent = t.tabAdmin;
+            document.getElementById('reservationTitle').textContent = t.reservationTitle;
+            document.getElementById('reservationSub').textContent = t.reservationSub;
+            document.getElementById('slotsTitle').textContent = t.slotsTitle;
+            document.getElementById('noDateMsg').textContent = t.noDateMsg;
+            document.getElementById('formTitle').textContent = t.formTitle;
+            document.getElementById('formSub').textContent = t.formSub;
+            document.getElementById('labelName').textContent = t.labelName;
+            document.getElementById('labelPhone').textContent = t.labelPhone;
+            document.getElementById('labelEmail').textContent = t.labelEmail;
+            document.getElementById('labelType').textContent = t.labelType;
+            document.getElementById('labelNote').textContent = t.labelNote;
+            document.getElementById('btnConfirm').textContent = t.btnConfirm;
+            document.getElementById('btnReset').textContent = t.btnReset;
+            document.getElementById('appointmentsTitle').textContent = t.appointmentsTitle;
+            document.getElementById('appointmentsSub').textContent = t.appointmentsSub;
+            document.getElementById('emptyAppointmentsMsg').textContent = t.emptyAppointmentsMsg;
+            document.getElementById('emptyAppointmentsSub').textContent = t.emptyAppointmentsSub;
+            document.getElementById('adminTitle').textContent = t.adminTitle;
+            document.getElementById('adminSub').textContent = t.adminSub;
+            document.getElementById('adminPersonalization').textContent = t.adminPersonalization;
+            document.getElementById('adminLogoLabel').textContent = t.adminLogoLabel;
+            document.getElementById('adminHeroLabel').textContent = t.adminHeroLabel;
+            document.getElementById('adminNameLabel').textContent = t.adminNameLabel;
+            document.getElementById('btnApplyLogo').textContent = t.btnApplyLogo;
+            document.getElementById('btnRemoveLogo').textContent = t.btnRemoveLogo;
+            document.getElementById('btnApplyHero').textContent = t.btnApplyHero;
+            document.getElementById('btnRemoveHero').textContent = t.btnRemoveHero;
+            document.getElementById('btnApplyName').textContent = t.btnApplyName;
+            document.getElementById('filesTitle').textContent = t.filesTitle;
+            document.getElementById('fileLabelName').textContent = t.fileLabelName;
+            document.getElementById('fileLabelPhone').textContent = t.fileLabelPhone;
+            document.getElementById('fileLabelBirth').textContent = t.fileLabelBirth;
+            document.getElementById('fileLabelGender').textContent = t.fileLabelGender;
+            document.getElementById('fileGenderM').textContent = t.fileGenderM;
+            document.getElementById('fileGenderF').textContent = t.fileGenderF;
+            document.getElementById('fileLabelHistory').textContent = t.fileLabelHistory;
+            document.getElementById('fileLabelNotes').textContent = t.fileLabelNotes;
+            document.getElementById('fileBtnSave').textContent = t.fileBtnSave;
+            document.getElementById('fileBtnClear').textContent = t.fileBtnClear;
+            document.getElementById('emptyFilesMsg').textContent = t.emptyFilesMsg;
+            document.getElementById('slotsManagementTitle').textContent = t.slotsManagementTitle;
+            document.getElementById('btnAddSlot').textContent = t.btnAddSlot;
+            document.getElementById('btnResetSlots').textContent = t.btnResetSlots;
+            document.getElementById('adminAppointmentsTitle').textContent = t.adminAppointmentsTitle;
+            document.getElementById('confirmTitle').textContent = t.confirmTitle;
+            document.getElementById('confirmCancel').textContent = t.confirmCancel;
+            document.getElementById('confirmOk').textContent = t.confirmOk;
+            document.getElementById('passwordTitle').textContent = t.passwordTitle;
+            document.getElementById('passwordDesc').textContent = t.passwordDesc;
+            document.getElementById('passwordCancel').textContent = t.passwordCancel;
+            document.getElementById('passwordOk').textContent = t.passwordOk;
+            document.getElementById('viewFileTitle').textContent = t.viewFileTitle;
+            document.getElementById('viewFileClose').textContent = t.viewFileClose;
+            document.getElementById('nameEditTitle').textContent = t.nameEditTitle;
+            document.getElementById('nameEditDesc').textContent = t.nameEditDesc;
+            document.getElementById('nameEditCancel').textContent = t.nameEditCancel;
+            document.getElementById('nameEditOk').textContent = t.nameEditOk;
+            document.getElementById('footerText').textContent = t.footerText;
+
+            document.getElementById('optControl').textContent = t.optControl;
+            document.getElementById('optDetartrage').textContent = t.optDetartrage;
+            document.getElementById('optCarie').textContent = t.optCarie;
+            document.getElementById('optBlanchiment').textContent = t.optBlanchiment;
+            document.getElementById('optUrgence').textContent = t.optUrgence;
+            document.getElementById('optAutre').textContent = t.optAutre;
+        }
+
+        function t(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        function getDayNames() {
+            return currentLang === 'ar' ? DAYS_AR_SHORT : DAYS_FR;
+        }
+
+        function getMonthNames() {
+            return currentLang === 'ar' ? MONTHS_AR : MONTHS_FR;
+        }
+
+        // ============================================================
+        // DOCTOR NAME MANAGEMENT
+        // ============================================================
+        function loadDoctorName() {
+            const stored = localStorage.getItem('dentist_doctor_name');
+            if (stored) {
+                doctorName = stored;
+            }
+            updateDoctorNameUI();
+            updateEditButtonVisibility();
+        }
+
+        function saveDoctorName(name) {
+            localStorage.setItem('dentist_doctor_name', name);
+            doctorName = name;
+            updateDoctorNameUI();
+        }
+
+        function updateDoctorNameUI() {
+            document.getElementById('doctorNameDisplay').textContent = doctorName;
+            document.getElementById('footerDoctorName').textContent = doctorName;
+            document.getElementById('namePreview').textContent = doctorName;
+            document.getElementById('doctorNameInput').value = doctorName;
+            document.title = `Cabinet Dentaire Dr. ${doctorName} - Réservation`;
+        }
+
+        function updateEditButtonVisibility() {
+            const editBtn = document.getElementById('editNameBtn');
+            // Show edit button only in admin mode
+            if (currentMode === 'admin' && isAdmin) {
+                editBtn.classList.add('visible');
+                document.getElementById('doctorNameDisplay').classList.add('editable');
+            } else {
+                editBtn.classList.remove('visible');
+                document.getElementById('doctorNameDisplay').classList.remove('editable');
+            }
+        }
+
+        function applyDoctorName() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const input = document.getElementById('doctorNameInput');
+            const name = input.value.trim();
+            if (!name) {
+                showToast('❌ Veuillez entrer un nom valide.', 'error');
+                return;
+            }
+            saveDoctorName(name);
+            showToast(`✅ Nom du docteur mis à jour : ${name}`, 'success');
+        }
+
+        function openNameEditModal() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            document.getElementById('nameEditInput').value = doctorName;
+            document.getElementById('nameEditModal').classList.add('active');
+            document.getElementById('nameEditInput').focus();
+            document.getElementById('nameEditInput').select();
+        }
+
+        function closeNameEditModal() {
+            document.getElementById('nameEditModal').classList.remove('active');
+        }
+
+        function confirmNameEdit() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const input = document.getElementById('nameEditInput');
+            const name = input.value.trim();
+            if (!name) {
+                showToast('❌ Veuillez entrer un nom valide.', 'error');
+                return;
+            }
+            saveDoctorName(name);
+            closeNameEditModal();
+            showToast(`✅ Nom du docteur mis à jour : ${name}`, 'success');
+        }
+
+        // ============================================================
+        // INITIALISATION
+        // ============================================================
+        function init() {
+            loadData();
+            loadDoctorName();
+            applyLanguage();
+            renderCalendar();
+            updateSlots();
+            renderPatientAppointments();
+            renderAdminAppointments();
+            renderSlotsAdmin();
+            renderPatientFiles();
+            loadLogo();
+            loadHero();
+            updateEditButtonVisibility();
+        }
+
+        function loadData() {
+            const storedAppointments = localStorage.getItem('dentist_appointments');
+            if (storedAppointments) {
+                try {
+                    appointments = JSON.parse(storedAppointments);
+                } catch(e) {
+                    appointments = [];
+                }
+            } else {
+                appointments = [];
+            }
+
+            const storedSlots = localStorage.getItem('dentist_slots');
+            if (storedSlots) {
+                try {
+                    slots = JSON.parse(storedSlots);
+                } catch(e) {
+                    slots = [...DEFAULT_SLOTS];
+                }
+            } else {
+                slots = [...DEFAULT_SLOTS];
+            }
+
+            const storedFiles = localStorage.getItem('dentist_patient_files');
+            if (storedFiles) {
+                try {
+                    patientFiles = JSON.parse(storedFiles);
+                } catch(e) {
+                    patientFiles = [];
+                }
+            } else {
+                patientFiles = [];
+            }
+
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('dentist_appointments', JSON.stringify(appointments));
+            localStorage.setItem('dentist_slots', JSON.stringify(slots));
+            localStorage.setItem('dentist_patient_files', JSON.stringify(patientFiles));
+        }
+
+        // ============================================================
+        // LOGO
+        // ============================================================
+        function loadLogo() {
+            const stored = localStorage.getItem('dentist_logo');
+            if (stored && stored.length > 100) {
+                applyLogoToUI(stored);
+            }
+        }
+
+        function saveLogo(data) {
+            localStorage.setItem('dentist_logo', data);
+            applyLogoToUI(data);
+        }
+
+        function applyLogoToUI(data) {
+            const img = document.getElementById('logoImage');
+            const icon = document.getElementById('logoIcon');
+            const previewImg = document.getElementById('logoPreviewImg');
+            const noText = document.getElementById('noLogoText');
+
+            if (data && data.length > 100) {
+                img.src = data;
+                img.className = 'visible';
+                icon.classList.add('hidden');
+                previewImg.src = data;
+                previewImg.style.display = 'block';
+                noText.style.display = 'none';
+            } else {
+                img.className = '';
+                img.src = '';
+                icon.classList.remove('hidden');
+                previewImg.style.display = 'none';
+                noText.style.display = 'inline';
+            }
+        }
+
+        function applyLogo() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const input = document.getElementById('logoFileInput');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast('❌ L\'image est trop lourde (max 2 Mo).', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveLogo(e.target.result);
+                    showToast('✅ Logo mis à jour !', 'success');
+                    input.value = '';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                showToast('❌ Veuillez sélectionner une image.', 'error');
+            }
+        }
+
+        function removeLogo() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            if (!confirm('Supprimer le logo ?')) return;
+            localStorage.removeItem('dentist_logo');
+            applyLogoToUI(null);
+            document.getElementById('logoFileInput').value = '';
+            showToast('🗑️ Logo supprimé.', 'info');
+        }
+
+        // ============================================================
+        // HERO
+        // ============================================================
+        function loadHero() {
+            const stored = localStorage.getItem('dentist_hero');
+            if (stored && stored.length > 100) {
+                applyHeroToUI(stored);
+            }
+        }
+
+        function saveHero(data) {
+            localStorage.setItem('dentist_hero', data);
+            applyHeroToUI(data);
+        }
+
+        function applyHeroToUI(data) {
+            const heroImage = document.getElementById('heroImage');
+            const heroDefault = document.getElementById('heroDefault');
+            const previewImg = document.getElementById('heroPreviewImg');
+            const noText = document.getElementById('noHeroText');
+
+            const oldImg = heroImage.querySelector('.hero-image-img');
+            if (oldImg) oldImg.remove();
+
+            if (data && data.length > 100) {
+                const img = document.createElement('img');
+                img.className = 'hero-image-img';
+                img.src = data;
+                img.alt = 'Hero image';
+                heroImage.appendChild(img);
+                heroDefault.classList.add('hidden');
+                previewImg.src = data;
+                previewImg.style.display = 'block';
+                noText.style.display = 'none';
+            } else {
+                heroDefault.classList.remove('hidden');
+                previewImg.style.display = 'none';
+                noText.style.display = 'inline';
+            }
+        }
+
+        function applyHero() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const input = document.getElementById('heroFileInput');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast('❌ L\'image est trop lourde (max 2 Mo).', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveHero(e.target.result);
+                    showToast('✅ Image Hero mise à jour !', 'success');
+                    input.value = '';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                showToast('❌ Veuillez sélectionner une image.', 'error');
+            }
+        }
+
+        function removeHero() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            if (!confirm('Supprimer l\'image du Hero ?')) return;
+            localStorage.removeItem('dentist_hero');
+            applyHeroToUI(null);
+            document.getElementById('heroFileInput').value = '';
+            showToast('🗑️ Image Hero supprimée.', 'info');
+        }
+
+        // ============================================================
+        // CALENDRIER
+        // ============================================================
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthDisplay = document.getElementById('calendarMonth');
+            const monthNames = getMonthNames();
+            monthDisplay.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            let firstDayIndex = firstDay.getDay() - 1;
+            if (firstDayIndex < 0) firstDayIndex = 6;
+            const daysInMonth = lastDay.getDate();
+
+            const dayNames = getDayNames();
+            let html = dayNames.map(d => `<div class="day-name">${d}</div>`).join('');
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                html += `<div class="day empty"></div>`;
+            }
+
+            const today = new Date();
+            const todayDate = today.getDate();
+            const todayMonth = today.getMonth();
+            const todayYear = today.getFullYear();
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateObj = new Date(currentYear, currentMonth, d);
+                const dayOfWeek = dateObj.getDay();
+                const isWeekend = WEEKEND_DAYS.includes(dayOfWeek);
+                const isToday = d === todayDate && currentMonth === todayMonth && currentYear === todayYear;
+                const isPast = currentYear < todayYear || (currentYear === todayYear && currentMonth < todayMonth) ||
+                              (currentYear === todayYear && currentMonth === todayMonth && d < todayDate);
+                const isSelected = selectedDate && d === selectedDate.day && currentMonth === selectedDate.month && currentYear === selectedDate.year;
+                const hasAppointment = hasAppointmentOnDate(d, currentMonth, currentYear);
+
+                let classes = 'day';
+                if (isToday) classes += ' today';
+                if (isPast) classes += ' past';
+                if (isSelected) classes += ' selected';
+                if (isWeekend) classes += ' weekend';
+                if (hasAppointment) classes += ' has-appointment';
+
+                const onclick = isWeekend || isPast ? '' : `onclick="selectDate(${d})"`;
+                html += `<div class="${classes}" ${onclick}>${d}</div>`;
+            }
+
+            grid.innerHTML = html;
+            updateSelectedDateDisplay();
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            } else if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            selectedDate = null;
+            selectedSlot = null;
+            renderCalendar();
+            updateSlots();
+            document.getElementById('bookingForm').classList.remove('active');
+        }
+
+        function selectDate(day) {
+            const today = new Date();
+            const isPast = currentYear < today.getFullYear() || 
+                          (currentYear === today.getFullYear() && currentMonth < today.getMonth()) ||
+                          (currentYear === today.getFullYear() && currentMonth === today.getMonth() && day < today.getDate());
+            
+            if (isPast) {
+                showToast('❌ Vous ne pouvez pas sélectionner une date passée.', 'error');
+                return;
+            }
+
+            const dateObj = new Date(currentYear, currentMonth, day);
+            const dayOfWeek = dateObj.getDay();
+            if (WEEKEND_DAYS.includes(dayOfWeek)) {
+                showToast('❌ ' + t('weekendClosed'), 'error');
+                return;
+            }
+
+            selectedDate = { day, month: currentMonth, year: currentYear };
+            selectedSlot = null;
+            renderCalendar();
+            updateSlots();
+            document.getElementById('bookingForm').classList.remove('active');
+            const monthNames = getMonthNames();
+            showToast(`📅 Date sélectionnée : ${day} ${monthNames[currentMonth]} ${currentYear}`, 'info');
+        }
+
+        function updateSelectedDateDisplay() {
+            const display = document.getElementById('selectedDateDisplay');
+            if (selectedDate) {
+                const monthNames = getMonthNames();
+                display.textContent = `${selectedDate.day} ${monthNames[selectedDate.month]} ${selectedDate.year}`;
+            } else {
+                display.textContent = 'Aucune date sélectionnée';
+            }
+        }
+
+        function hasAppointmentOnDate(day, month, year) {
+            return appointments.some(a => {
+                const date = new Date(a.date);
+                return date.getDate() === day && date.getMonth() === month && date.getFullYear() === year &&
+                       a.status !== 'cancelled';
+            });
+        }
+
+        function getAppointmentsForDate(day, month, year) {
+            return appointments.filter(a => {
+                const date = new Date(a.date);
+                return date.getDate() === day && date.getMonth() === month && date.getFullYear() === year &&
+                       a.status !== 'cancelled';
+            });
+        }
+
+        // ============================================================
+        // CRENEAUX
+        // ============================================================
+        function updateSlots() {
+            const grid = document.getElementById('slotsGrid');
+
+            if (!selectedDate) {
+                grid.innerHTML = `
+                    <div class="no-slots">
+                        <i class="fas fa-calendar-day"></i>
+                        <span>${t('noDateMsg')}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const dateObj = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+            const dayOfWeek = dateObj.getDay();
+            if (WEEKEND_DAYS.includes(dayOfWeek)) {
+                grid.innerHTML = `
+                    <div class="no-slots">
+                        <i class="fas fa-clock"></i>
+                        <span>${t('weekendClosed')}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const allSlots = slots;
+            const bookedSlots = getAppointmentsForDate(selectedDate.day, selectedDate.month, selectedDate.year)
+                .map(a => a.time);
+
+            const availableSlots = allSlots.filter(s => !bookedSlots.includes(s));
+
+            if (availableSlots.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-slots">
+                        <i class="fas fa-clock"></i>
+                        <span>${t('noSlots')}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = availableSlots.map(slot => `
+                <div class="slot ${selectedSlot === slot ? 'selected' : ''}" onclick="selectSlot('${slot}')">
+                    <span class="slot-time">${slot}</span>
+                    <span class="slot-status">${t('slotsTitle')}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectSlot(slot) {
+            selectedSlot = slot;
+            updateSlots();
+            
+            const form = document.getElementById('bookingForm');
+            form.classList.add('active');
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            showToast(`🕐 Créneau sélectionné : ${slot}`, 'info');
+        }
+
+        // ============================================================
+        // RÉSERVATION
+        // ============================================================
+        function confirmBooking() {
+            if (!selectedDate || !selectedSlot) {
+                showToast('❌ Veuillez sélectionner une date et un créneau.', 'error');
+                return;
+            }
+
+            const name = document.getElementById('patientName').value.trim();
+            const phone = document.getElementById('patientPhone').value.trim();
+            const email = document.getElementById('patientEmail').value.trim();
+            const type = document.getElementById('consultationType').value;
+            const note = document.getElementById('patientNote').value.trim();
+
+            if (!name) {
+                showToast('❌ Veuillez entrer votre nom complet.', 'error');
+                document.getElementById('patientName').focus();
+                return;
+            }
+
+            if (!phone) {
+                showToast('❌ Veuillez entrer votre numéro de téléphone.', 'error');
+                document.getElementById('patientPhone').focus();
+                return;
+            }
+
+            if (!/^0[0-9]{9}$/.test(phone.replace(/\s/g, ''))) {
+                showToast('❌ Le numéro doit commencer par 0 et contenir 10 chiffres.', 'error');
+                document.getElementById('patientPhone').focus();
+                return;
+            }
+
+            if (email && !email.includes('@')) {
+                showToast('❌ Veuillez entrer un email valide contenant @.', 'error');
+                document.getElementById('patientEmail').focus();
+                return;
+            }
+
+            const bookedSlots = getAppointmentsForDate(selectedDate.day, selectedDate.month, selectedDate.year)
+                .map(a => a.time);
+            if (bookedSlots.includes(selectedSlot)) {
+                showToast('❌ Ce créneau vient d\'être réservé. Veuillez en choisir un autre.', 'error');
+                updateSlots();
+                return;
+            }
+
+            const dateObj = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+            const monthNames = getMonthNames();
+            pendingBooking = {
+                date: dateObj.toISOString(),
+                day: selectedDate.day,
+                month: selectedDate.month,
+                year: selectedDate.year,
+                time: selectedSlot,
+                name: name,
+                phone: phone,
+                email: email,
+                type: type,
+                note: note,
+                status: 'pending'
+            };
+
+            const modal = document.getElementById('confirmModal');
+            document.getElementById('confirmModalText').textContent = 
+                `Confirmer le rendez-vous pour ${name} le ${selectedDate.day} ${monthNames[selectedDate.month]} ${selectedDate.year} à ${selectedSlot} ?`;
+            modal.classList.add('active');
+        }
+
+        function confirmModalAction() {
+            if (!pendingBooking) return;
+
+            const appointment = {
+                id: Date.now(),
+                date: pendingBooking.date,
+                time: pendingBooking.time,
+                patientName: pendingBooking.name,
+                patientPhone: pendingBooking.phone,
+                patientEmail: pendingBooking.email,
+                type: pendingBooking.type,
+                note: pendingBooking.note,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            };
+
+            appointments.push(appointment);
+            saveData();
+            
+            pendingBooking = null;
+            closeConfirmModal();
+            
+            renderCalendar();
+            updateSlots();
+            renderPatientAppointments();
+            renderAdminAppointments();
+            
+            showToast(`✅ Rendez-vous confirmé pour ${appointment.patientName} à ${appointment.time}`, 'success');
+            resetBooking();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+            pendingBooking = null;
+        }
+
+        function resetBooking() {
+            document.getElementById('patientName').value = '';
+            document.getElementById('patientPhone').value = '';
+            document.getElementById('patientEmail').value = '';
+            document.getElementById('consultationType').value = 'Contrôle';
+            document.getElementById('patientNote').value = '';
+            document.getElementById('bookingForm').classList.remove('active');
+            selectedSlot = null;
+            updateSlots();
+        }
+
+        // ============================================================
+        // AFFICHAGE DES RENDEZ-VOUS (PATIENT)
+        // ============================================================
+        function renderPatientAppointments() {
+            const container = document.getElementById('patientAppointments');
+            const patientAppointments = appointments.filter(a => a.status !== 'cancelled');
+
+            if (patientAppointments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-appointments">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>${t('emptyAppointmentsMsg')}</p>
+                        <small>${t('emptyAppointmentsSub')}</small>
+                    </div>
+                `;
+                return;
+            }
+
+            const sorted = [...patientAppointments].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = sorted.map(a => {
+                const dateObj = new Date(a.date);
+                const statusLabels = {
+                    pending: t('statusPending'),
+                    confirmed: t('statusConfirmed'),
+                    cancelled: t('statusCancelled')
+                };
+                const statusClass = a.status;
+
+                return `
+                    <div class="appointment-item">
+                        <div class="info">
+                            <span class="name">${a.patientName}</span>
+                            <span class="details">
+                                <i class="fas fa-calendar"></i> ${dateObj.toLocaleDateString('fr-FR')}
+                                <i class="fas fa-clock"></i> ${a.time}
+                                <i class="fas fa-stethoscope"></i> ${a.type}
+                            </span>
+                        </div>
+                        <span class="status ${statusClass}">${statusLabels[a.status] || a.status}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // ADMIN - RENDEZ-VOUS
+        // ============================================================
+        function renderAdminAppointments() {
+            const container = document.getElementById('adminAppointmentsList');
+            const count = document.getElementById('adminAppointmentsCount');
+
+            if (appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-appointments">
+                        <i class="fas fa-inbox"></i>
+                        <p>Aucun rendez-vous enregistré.</p>
+                    </div>
+                `;
+                count.textContent = '0';
+                return;
+            }
+
+            const sorted = [...appointments].sort((a, b) => new Date(b.date) - new Date(a.date));
+            count.textContent = sorted.length;
+
+            const statusLabels = {
+                pending: t('statusPending'),
+                confirmed: t('statusConfirmed'),
+                cancelled: t('statusCancelled')
+            };
+
+            container.innerHTML = sorted.map(a => {
+                const dateObj = new Date(a.date);
+                const statusClass = a.status;
+
+                return `
+                    <div class="appointment-item">
+                        <div class="info">
+                            <span class="name">${a.patientName}</span>
+                            <span class="details">
+                                <i class="fas fa-phone"></i> ${a.patientPhone}
+                                ${a.patientEmail ? `<i class="fas fa-envelope"></i> ${a.patientEmail}` : ''}
+                                <i class="fas fa-calendar"></i> ${dateObj.toLocaleDateString('fr-FR')}
+                                <i class="fas fa-clock"></i> ${a.time}
+                                <i class="fas fa-stethoscope"></i> ${a.type}
+                                ${a.note ? `<i class="fas fa-comment"></i> ${a.note}` : ''}
+                            </span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <span class="status ${statusClass}">${statusLabels[a.status] || a.status}</span>
+                            <div class="actions">
+                                ${a.status === 'pending' ? `
+                                    <button class="btn-confirm" onclick="updateAppointmentStatus(${a.id}, 'confirmed')" title="Confirmer">
+                                        <i class="fas fa-check-circle"></i>
+                                    </button>
+                                ` : ''}
+                                ${a.status !== 'cancelled' ? `
+                                    <button class="btn-cancel" onclick="updateAppointmentStatus(${a.id}, 'cancelled')" title="Annuler">
+                                        <i class="fas fa-times-circle"></i>
+                                    </button>
+                                ` : ''}
+                                <button class="btn-delete" onclick="deleteAppointment(${a.id})" title="Supprimer">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateAppointmentStatus(id, status) {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const appointment = appointments.find(a => a.id === id);
+            if (appointment) {
+                appointment.status = status;
+                saveData();
+                renderAdminAppointments();
+                renderPatientAppointments();
+                renderCalendar();
+                updateSlots();
+                showToast(`✅ Rendez-vous ${status === 'confirmed' ? 'confirmé' : 'annulé'}`, 'success');
+            }
+        }
+
+        function deleteAppointment(id) {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            if (!confirm('Supprimer définitivement ce rendez-vous ?')) return;
+            appointments = appointments.filter(a => a.id !== id);
+            saveData();
+            renderAdminAppointments();
+            renderPatientAppointments();
+            renderCalendar();
+            updateSlots();
+            showToast('🗑️ Rendez-vous supprimé.', 'info');
+        }
+
+        // ============================================================
+        // ADMIN - DOSSIERS PATIENTS
+        // ============================================================
+        function renderPatientFiles() {
+            const container = document.getElementById('fileList');
+            const count = document.getElementById('filesCount');
+
+            if (patientFiles.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-files">
+                        <i class="fas fa-folder-open"></i>
+                        <p>${t('emptyFilesMsg')}</p>
+                    </div>
+                `;
+                count.textContent = '0';
+                return;
+            }
+
+            count.textContent = patientFiles.length;
+
+            container.innerHTML = patientFiles.map((file, index) => `
+                <div class="file-item">
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-details">
+                            <i class="fas fa-phone"></i> ${file.phone || '-'}
+                            <i class="fas fa-calendar"></i> ${file.birth || '-'}
+                            <i class="fas fa-venus-mars"></i> ${file.gender || '-'}
+                            ${file.history ? `<i class="fas fa-notes-medical"></i> ${file.history.substring(0, 30)}${file.history.length > 30 ? '...' : ''}` : ''}
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn-view" onclick="viewFile(${index})" title="Voir">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-edit" onclick="editFile(${index})" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-delete" onclick="deleteFile(${index})" title="Supprimer">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function savePatientFile() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const id = document.getElementById('fileEditId').value;
+            const name = document.getElementById('filePatientName').value.trim();
+            const phone = document.getElementById('filePatientPhone').value.trim();
+            const birth = document.getElementById('filePatientBirth').value;
+            const gender = document.getElementById('filePatientGender').value;
+            const history = document.getElementById('filePatientHistory').value.trim();
+            const notes = document.getElementById('filePatientNotes').value.trim();
+
+            if (!name) {
+                showToast('❌ Veuillez entrer le nom du patient.', 'error');
+                document.getElementById('filePatientName').focus();
+                return;
+            }
+
+            const fileData = { name, phone, birth, gender, history, notes };
+
+            if (id) {
+                const index = patientFiles.findIndex(f => f.id === parseInt(id));
+                if (index !== -1) {
+                    patientFiles[index] = { ...patientFiles[index], ...fileData };
+                    showToast('✅ Dossier mis à jour !', 'success');
+                }
+            } else {
+                fileData.id = Date.now();
+                fileData.createdAt = new Date().toISOString();
+                patientFiles.push(fileData);
+                showToast('✅ Dossier créé !', 'success');
+            }
+
+            saveData();
+            renderPatientFiles();
+            clearFileForm();
+        }
+
+        function clearFileForm() {
+            document.getElementById('filePatientName').value = '';
+            document.getElementById('filePatientPhone').value = '';
+            document.getElementById('filePatientBirth').value = '';
+            document.getElementById('filePatientGender').value = 'Homme';
+            document.getElementById('filePatientHistory').value = '';
+            document.getElementById('filePatientNotes').value = '';
+            document.getElementById('fileEditId').value = '';
+        }
+
+        function editFile(index) {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const file = patientFiles[index];
+            if (!file) return;
+
+            document.getElementById('filePatientName').value = file.name || '';
+            document.getElementById('filePatientPhone').value = file.phone || '';
+            document.getElementById('filePatientBirth').value = file.birth || '';
+            document.getElementById('filePatientGender').value = file.gender || 'Homme';
+            document.getElementById('filePatientHistory').value = file.history || '';
+            document.getElementById('filePatientNotes').value = file.notes || '';
+            document.getElementById('fileEditId').value = file.id || '';
+
+            document.getElementById('patientFilesSection').scrollIntoView({ behavior: 'smooth' });
+            showToast('✏️ Modification du dossier...', 'info');
+        }
+
+        function viewFile(index) {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const file = patientFiles[index];
+            if (!file) return;
+
+            const grid = document.getElementById('fileDetailGrid');
+            grid.innerHTML = `
+                <div class="full-width"><div class="label">${t('fileLabelName')}</div><div class="value">${file.name || '-'}</div></div>
+                <div><div class="label">${t('fileLabelPhone')}</div><div class="value">${file.phone || '-'}</div></div>
+                <div><div class="label">${t('fileLabelBirth')}</div><div class="value">${file.birth || '-'}</div></div>
+                <div><div class="label">${t('fileLabelGender')}</div><div class="value">${file.gender || '-'}</div></div>
+                <div class="full-width"><div class="label">${t('fileLabelHistory')}</div><div class="value">${file.history || '-'}</div></div>
+                <div class="full-width"><div class="label">${t('fileLabelNotes')}</div><div class="value">${file.notes || '-'}</div></div>
+                <div class="full-width"><div class="label">Date de création</div><div class="value">${file.createdAt ? new Date(file.createdAt).toLocaleDateString('fr-FR') : '-'}</div></div>
+            `;
+
+            document.getElementById('viewFileModal').classList.add('active');
+        }
+
+        function closeViewFileModal() {
+            document.getElementById('viewFileModal').classList.remove('active');
+        }
+
+        function deleteFile(index) {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            if (!confirm('Supprimer définitivement ce dossier ?')) return;
+            patientFiles.splice(index, 1);
+            saveData();
+            renderPatientFiles();
+            showToast('🗑️ Dossier supprimé.', 'info');
+        }
+
+        // ============================================================
+        // ADMIN - GESTION DES CRÉNEAUX
+        // ============================================================
+        function renderSlotsAdmin() {
+            const container = document.getElementById('slotsListAdmin');
+            container.innerHTML = slots.map(slot => `
+                <span class="slot-tag">
+                    ${slot}
+                    <button class="remove-slot" onclick="removeSlot('${slot}')">✕</button>
+                </span>
+            `).join('');
+        }
+
+        function addSlot() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            const input = document.getElementById('newSlotTime');
+            const time = input.value;
+            if (!time) {
+                showToast('❌ Veuillez sélectionner une heure.', 'error');
+                return;
+            }
+            const formatted = time.substring(0, 5);
+            if (slots.includes(formatted)) {
+                showToast('❌ Ce créneau existe déjà.', 'error');
+                return;
+            }
+            slots.push(formatted);
+            slots.sort();
+            saveData();
+            renderSlotsAdmin();
+            updateSlots();
+            input.value = '';
+            showToast(`✅ Créneau ${formatted} ajouté.`, 'success');
+        }
+
+        function removeSlot(slot) {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            if (!confirm(`Supprimer le créneau ${slot} ?`)) return;
+            slots = slots.filter(s => s !== slot);
+            saveData();
+            renderSlotsAdmin();
+            updateSlots();
+            showToast(`🗑️ Créneau ${slot} supprimé.`, 'info');
+        }
+
+        function resetSlots() {
+            if (!isAdmin) {
+                showToast('❌ Accès réservé à l\'administrateur.', 'error');
+                return;
+            }
+            if (!confirm('Réinitialiser les créneaux par défaut ?')) return;
+            slots = [...DEFAULT_SLOTS];
+            saveData();
+            renderSlotsAdmin();
+            updateSlots();
+            showToast('🔄 Créneaux réinitialisés.', 'info');
+        }
+
+        // ============================================================
+        // MODE (PATIENT / ADMIN)
+        // ============================================================
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            document.getElementById('btnPatient').classList.toggle('active', mode === 'patient');
+            document.getElementById('btnAdmin').classList.toggle('active', mode === 'admin');
+            
+            const adminTab = document.querySelector('.admin-tab');
+            if (mode === 'admin') {
+                isAdmin = true;
+                adminTab.style.display = 'flex';
+                switchTab('admin');
+                showToast('🔐 Mode Admin activé', 'info');
+            } else {
+                isAdmin = false;
+                adminTab.style.display = 'none';
+                switchTab('reservation');
+                showToast('👤 Mode Patient activé', 'info');
+            }
+            updateEditButtonVisibility();
+        }
+
+        function showPasswordModal() {
+            document.getElementById('passwordModal').classList.add('active');
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminPasswordInput').focus();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('adminPasswordInput');
+            if (input.value === ADMIN_PASSWORD) {
+                closePasswordModal();
+                switchMode('admin');
+            } else {
+                showToast('❌ Mot de passe incorrect.', 'error');
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        // ============================================================
+        // ONGLETS
+        // ============================================================
+        function switchTab(tab) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'reservation') {
+                document.getElementById('sectionReservation').classList.add('active');
+                document.querySelector('.tab:first-child').classList.add('active');
+            } else if (tab === 'appointments') {
+                document.getElementById('sectionAppointments').classList.add('active');
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                renderPatientAppointments();
+            } else if (tab === 'admin') {
+                if (currentMode !== 'admin' || !isAdmin) {
+                    showToast('❌ Veuillez passer en mode Admin pour accéder à cette section.', 'error');
+                    return;
+                }
+                document.getElementById('sectionAdmin').classList.add('active');
+                document.querySelectorAll('.tab')[2].classList.add('active');
+                renderAdminAppointments();
+                renderSlotsAdmin();
+                renderPatientFiles();
+            }
+        }
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ============================================================
+        // INITIALISATION
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', init);
+
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) closeConfirmModal();
+        });
+
+        document.getElementById('passwordModal').addEventListener('click', function(e) {
+            if (e.target === this) closePasswordModal();
+        });
+
+        document.getElementById('viewFileModal').addEventListener('click', function(e) {
+            if (e.target === this) closeViewFileModal();
+        });
+
+        document.getElementById('nameEditModal').addEventListener('click', function(e) {
+            if (e.target === this) closeNameEditModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeConfirmModal();
+                closePasswordModal();
+                closeViewFileModal();
+                closeNameEditModal();
+            }
+        });
+
+        console.log('🦷 Cabinet Dentaire');
+        console.log('🔐 Mode Admin : mot de passe = "dentiste2026"');
+        console.log('📅 Système de réservation de rendez-vous');
+        console.log('📁 Dossiers patients disponibles');
+        console.log('🌐 Support bilingue Français/Arabe');
+        console.log('📆 Week-end : Vendredi et Samedi');
+        console.log('✏️ Le nom du docteur est personnalisable uniquement par l\'admin !');
+    </script>
+
+</body>
+</html>
